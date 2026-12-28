@@ -21,11 +21,29 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build JAR
-        run: gradle build --no-daemon
+      - name: Detect project root & build JAR
+        run: |
+          set -e
+          if [ -f "build.gradle" ]; then
+            PROJECT_DIR="."
+          elif [ -f "tulinh-mod/build.gradle" ]; then
+            PROJECT_DIR="tulinh-mod"
+          else
+            echo "ERROR: build.gradle not found in repo root or tulinh-mod/"
+            exit 1
+          fi
+          echo "Using project directory: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          if [ -x "./gradlew" ]; then
+            ./gradlew build --no-daemon
+          else
+            gradle build --no-daemon
+          fi
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: tulinh-mod-jar
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
+            tulinh-mod/build/libs/*.jar
